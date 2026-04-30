@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OryxTent – Adapt • Protect • Sustain</title>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-glow: rgba(201,168,76,0.35);
+    --beige: #F5ECD7;
+    --beige-soft: #FAF4E8;
+    --dark: #1A1208;
+    --dark2: #2C1F0E;
+    --brown: #3D2B10;
+    --text: #1A1208;
+    --muted: #7A6540;
+    --white: #FFFFFF;
+    --card-bg: rgba(255,248,230,0.85);
+    --radius: 18px;
+    --shadow: 0 8px 40px rgba(60,30,0,0.13);
+    --transition: 0.38s cubic-bezier(.4,0,.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; font-size: 16px; }
+  body { font-family: 'Georgia', 'Times New Roman', serif; background: var(--beige-soft); color: var(--text); overflow-x: hidden; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .gold { color: var(--gold); }
+  .section-title { font-size: clamp(2rem,5vw,3rem); font-weight: 700; letter-spacing: .04em; text-align: center; margin-bottom: 12px; }
+  .section-sub { text-align: center; color: var(--muted); font-size: 1.1rem; margin-bottom: 56px; letter-spacing: .02em; }
+  section { padding: 96px 0; }
+  .divider { width: 64px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; margin: 0 auto 18px; }
+  .reveal { opacity: 0; transform: translateY(38px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 999; background: rgba(26,18,8,0.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(201,168,76,0.18); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 66px; }
+  .nav-logo { font-size: 1.5rem; font-weight: 700; letter-spacing: .1em; color: var(--gold); text-decoration: none; cursor: pointer; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { color: rgba(255,248,230,0.82); text-decoration: none; font-size: .9rem; letter-spacing: .06em; transition: color var(--transition); cursor: pointer; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .nav-toggle span { width: 24px; height: 2px; background: var(--gold); border-radius: 2px; transition: var(--transition); }
+  #hero { min-height: 100vh; background: radial-gradient(ellipse at 60% 40%, #2C1F0E 0%, #1A1208 70%); display: flex; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 80px; position: relative; overflow: hidden; }
+  #hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, rgba(201,168,76,0.12) 0%, transparent 65%); pointer-events: none; }
+  .hero-oryx { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); opacity: .07; font-size: 18rem; pointer-events: none; user-select: none; animation: float 6s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(-50%) translateX(0)} 50%{transform:translateY(-54%) translateX(-10px)} }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge { display: inline-block; background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.4); color: var(--gold); padding: 6px 20px; border-radius: 999px; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 28px; }
+  .hero-title { font-size: clamp(3rem,10vw,6.5rem); font-weight: 800; letter-spacing: .06em; line-height: 1; background: linear-gradient(135deg, #E8C97A 30%, #C9A84C 60%, #F5ECD7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 16px; }
+  .hero-sub { font-size: clamp(1rem,3vw,1.5rem); color: rgba(245,236,215,0.7); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 24px; }
+  .hero-tagline { font-size: 1.1rem; letter-spacing: .18em; color: var(--gold); margin-bottom: 28px; }
+  .hero-desc { max-width: 560px; margin: 0 auto 44px; color: rgba(245,236,215,0.65); font-size: 1.05rem; line-height: 1.75; }
+  .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 14px 36px; border-radius: 999px; font-size: .95rem; letter-spacing: .08em; font-weight: 600; cursor: pointer; transition: all var(--transition); border: none; text-decoration: none; display: inline-block; }
+  .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--dark); box-shadow: 0 4px 24px rgba(201,168,76,0.4); }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 36px rgba(201,168,76,0.55); }
+  .btn-outline { background: transparent; color: var(--gold); border: 1.5px solid rgba(201,168,76,0.5); }
+  .btn-outline:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+  .tent-glow { animation: tentGlow 3s ease-in-out infinite alternate; }
+  @keyframes tentGlow { from{filter:drop-shadow(0 0 12px rgba(201,168,76,.3))} to{filter:drop-shadow(0 0 28px rgba(201,168,76,.7))} }
+  #about { background: var(--beige-soft); }
+  .about-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 28px; }
+  .about-card { background: var(--card-bg); border: 1px solid rgba(201,168,76,0.22); border-radius: var(--radius); padding: 40px 32px; text-align: center; box-shadow: var(--shadow); transition: all var(--transition); }
+  .about-card:hover { transform: translateY(-6px); box-shadow: 0 16px 52px rgba(60,30,0,0.18), 0 0 0 1px rgba(201,168,76,0.35); }
+  .about-icon { font-size: 2.8rem; margin-bottom: 18px; }
+  .about-card h3 { font-size: 1.4rem; margin-bottom: 12px; color: var(--gold); }
+  .about-card p { color: var(--muted); line-height: 1.7; }
+  #modes { background: linear-gradient(180deg, #1A1208 0%, #2C1F0E 100%); }
+  #modes .section-title { color: var(--beige); }
+  #modes .section-sub { color: rgba(245,236,215,0.5); }
+  .modes-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 24px; }
+  .mode-card { border-radius: var(--radius); padding: 36px 28px; border: 1px solid rgba(201,168,76,0.2); background: rgba(255,248,230,0.04); transition: all var(--transition); text-align: center; }
+  .mode-card:hover { background: rgba(201,168,76,0.09); border-color: rgba(201,168,76,0.5); transform: translateY(-4px); }
+  .mode-icon { font-size: 3rem; margin-bottom: 16px; }
+  .mode-name { font-size: 1.2rem; font-weight: 700; color: var(--gold); margin-bottom: 12px; letter-spacing: .06em; }
+  .mode-badge { display: inline-block; background: rgba(201,168,76,0.15); color: var(--gold-light); font-size: .72rem; letter-spacing: .1em; padding: 3px 12px; border-radius: 999px; margin-bottom: 14px; text-transform: uppercase; }
+  .mode-card p { color: rgba(245,236,215,0.6); line-height: 1.65; font-size: .95rem; }
+  #features { background: var(--beige-soft); }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 22px; }
+  .feat-card { background: var(--card-bg); border: 1px solid rgba(201,168,76,0.2); border-radius: var(--radius); padding: 30px 24px; transition: all var(--transition); }
+  .feat-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(60,30,0,.15); border-color: rgba(201,168,76,.45); }
+  .feat-icon { font-size: 2rem; margin-bottom: 14px; }
+  .feat-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--dark); }
+  .feat-card p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+  #how { background: linear-gradient(180deg, #2C1F0E 0%, #1A1208 100%); }
+  #how .section-title { color: var(--beige); }
+  #how .section-sub { color: rgba(245,236,215,0.5); }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0; }
+  .flow-step { text-align: center; padding: 32px 28px; background: rgba(255,248,230,.04); border: 1px solid rgba(201,168,76,.18); border-radius: var(--radius); min-width: 160px; max-width: 200px; flex: 1; transition: all var(--transition); }
+  .flow-step:hover { background: rgba(201,168,76,.08); border-color: rgba(201,168,76,.4); }
+  .flow-num { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--dark); font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .flow-step p { color: rgba(245,236,215,0.7); font-size: .9rem; line-height: 1.55; }
+  .flow-arrow { font-size: 1.8rem; color: var(--gold); padding: 0 8px; animation: arrowPulse 1.6s ease-in-out infinite alternate; }
+  @keyframes arrowPulse { from{opacity:.4;transform:translateX(-3px)} to{opacity:1;transform:translateX(3px)} }
+  #demo { background: var(--beige-soft); }
+  .demo-box { background: linear-gradient(145deg, #1A1208, #2C1F0E); border: 1px solid rgba(201,168,76,0.3); border-radius: 28px; padding: 52px 44px; box-shadow: 0 24px 80px rgba(0,0,0,0.25); max-width: 780px; margin: 0 auto; }
+  .sliders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 44px; margin-bottom: 44px; }
+  .slider-group label { display: flex; justify-content: space-between; color: rgba(245,236,215,0.75); font-size: .9rem; letter-spacing: .05em; margin-bottom: 10px; }
+  .slider-val { color: var(--gold); font-weight: 700; }
+  input[type=range] { width: 100%; appearance: none; height: 5px; background: rgba(201,168,76,0.2); border-radius: 999px; outline: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg,var(--gold),var(--gold-light)); box-shadow: 0 0 10px rgba(201,168,76,0.6); cursor: pointer; }
+  .demo-result { background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.3); border-radius: var(--radius); padding: 28px 32px; display: flex; gap: 40px; flex-wrap: wrap; justify-content: center; }
+  .result-block { text-align: center; }
+  .result-label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(245,236,215,0.45); margin-bottom: 8px; }
+  .result-mode { font-size: 1.5rem; font-weight: 800; color: var(--gold); letter-spacing: .06em; }
+  .result-action { font-size: .95rem; color: rgba(245,236,215,.65); margin-top: 6px; }
+  .mode-indicator { width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: middle; box-shadow: 0 0 8px currentColor; }
+  #games { background: linear-gradient(180deg,#1A1208,#2C1F0E); }
+  #games .section-title { color: var(--beige); }
+  #games .section-sub { color: rgba(245,236,215,0.5); }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(290px,1fr)); gap: 28px; }
+  .game-card { background: rgba(255,248,230,.04); border: 1px solid rgba(201,168,76,.2); border-radius: var(--radius); padding: 36px 28px; transition: all var(--transition); }
+  .game-card:hover { background: rgba(201,168,76,.06); border-color: rgba(201,168,76,.4); }
+  .game-title { font-size: 1.2rem; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+  .game-subtitle { font-size: .8rem; color: rgba(245,236,215,.4); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 20px; }
+  .scenario-box { background: rgba(201,168,76,.08); border: 1px solid rgba(201,168,76,.2); border-radius: 12px; padding: 18px; margin-bottom: 18px; text-align: center; color: rgba(245,236,215,.8); font-size: 1rem; min-height: 56px; display:flex;align-items:center;justify-content:center; }
+  .mode-options { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+  .mode-opt-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(201,168,76,.3); background: transparent; color: rgba(245,236,215,.7); cursor: pointer; font-size: .83rem; transition: all var(--transition); }
+  .mode-opt-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .mode-opt-btn.correct { background: rgba(40,180,80,.15); border-color: #4ade80; color: #4ade80; }
+  .mode-opt-btn.wrong { background: rgba(220,50,50,.15); border-color: #f87171; color: #f87171; }
+  .g1-feedback { min-height: 22px; font-size: .88rem; text-align: center; }
+  .tent-parts { display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 18px; justify-content: center; }
+  .part-btn { padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(201,168,76,.3); background: transparent; color: rgba(245,236,215,.7); cursor: pointer; font-size: .85rem; transition: all var(--transition); }
+  .part-btn.added { background: rgba(201,168,76,.18); border-color: var(--gold); color: var(--gold); pointer-events: none; }
+  .tent-progress { height: 5px; background: rgba(201,168,76,.12); border-radius: 999px; margin-bottom: 14px; overflow: hidden; }
+  .tent-progress-bar { height: 100%; background: linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius: 999px; transition: width .5s ease; }
+  .g2-msg { text-align: center; font-size: .9rem; min-height: 22px; color: var(--gold); }
+  .quiz-q { color: rgba(245,236,215,.8); font-size: .97rem; margin-bottom: 16px; min-height: 44px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+  .quiz-opt { padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(201,168,76,.25); background: transparent; color: rgba(245,236,215,.7); cursor: pointer; font-size: .87rem; text-align: left; transition: all var(--transition); }
+  .quiz-opt:hover { border-color: var(--gold); color: var(--gold); }
+  .quiz-opt.correct { background: rgba(40,180,80,.15); border-color: #4ade80; color: #4ade80; pointer-events:none; }
+  .quiz-opt.wrong { background: rgba(220,50,50,.15); border-color: #f87171; color: #f87171; pointer-events:none; }
+  .quiz-meta { display:flex; justify-content:space-between; font-size:.8rem; color:rgba(245,236,215,.4); }
+  #dashboard { background: var(--beige-soft); }
+  .phone-wrap { display: flex; justify-content: center; }
+  .phone { width: 300px; border-radius: 44px; background: linear-gradient(175deg, #1A1208, #2C1F0E); border: 8px solid #3D2B10; box-shadow: 0 32px 80px rgba(0,0,0,.35), 0 0 0 2px rgba(201,168,76,.25); padding: 40px 24px; position: relative; overflow: hidden; }
+  .phone::before { content:''; position:absolute; top:14px; left:50%; transform:translateX(-50%); width:60px; height:5px; background:#3D2B10; border-radius:999px; }
+  .phone-header { text-align:center; margin-bottom:28px; }
+  .phone-app-name { font-size:1rem; font-weight:700; color:var(--gold); letter-spacing:.1em; }
+  .phone-time { font-size:.75rem; color:rgba(245,236,215,.35); margin-top:4px; }
+  .phone-metrics { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .metric { background:rgba(201,168,76,.07); border:1px solid rgba(201,168,76,.18); border-radius:14px; padding:14px; text-align:center; }
+  .metric-icon { font-size:1.4rem; margin-bottom:6px; }
+  .metric-val { font-size:1.3rem; font-weight:800; color:var(--gold); }
+  .metric-lbl { font-size:.65rem; color:rgba(245,236,215,.4); letter-spacing:.08em; text-transform:uppercase; margin-top:3px; }
+  .phone-mode-box { background:rgba(201,168,76,.12); border:1px solid rgba(201,168,76,.3); border-radius:14px; padding:14px; text-align:center; margin-bottom:12px; }
+  .phone-mode-lbl { font-size:.65rem; color:rgba(245,236,215,.4); letter-spacing:.1em; text-transform:uppercase; margin-bottom:4px; }
+  .phone-mode-val { font-size:1.1rem; font-weight:700; color:var(--gold); }
+  .phone-status { text-align:center; font-size:.78rem; color:#4ade80; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .status-dot { width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 6px #4ade80; animation:pulse .9s ease-in-out infinite alternate; }
+  @keyframes pulse{from{opacity:.5;transform:scale(.8)}to{opacity:1;transform:scale(1.1)}}
+  .phone-note { text-align:center; font-size:.72rem; color:rgba(245,236,215,.3); margin-top:18px; }
+  #prototype { background: linear-gradient(180deg,#1A1208,#2C1F0E); }
+  #prototype .section-title { color: var(--beige); }
+  #prototype .section-sub { color: rgba(245,236,215,.5); }
+  .proto-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; }
+  .proto-card { border-radius:var(--radius); overflow:hidden; border:1px solid rgba(201,168,76,.2); transition:all var(--transition); }
+  .proto-card:hover { border-color:rgba(201,168,76,.5); transform:translateY(-4px); }
+  .proto-img { height:180px; display:flex; align-items:center; justify-content:center; font-size:3.5rem; background:rgba(201,168,76,.05); }
+  .proto-label { padding:16px; background:rgba(255,248,230,.03); color:rgba(245,236,215,.65); font-size:.88rem; text-align:center; }
+  #team { background: var(--beige-soft); }
+  .major-section { margin-bottom: 52px; }
+  .major-label { display:inline-block; padding:6px 22px; border-radius:999px; font-size:.78rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:24px; }
+  .major-IT { background:rgba(99,130,255,.12); border:1px solid rgba(99,130,255,.35); color:#6B82FF; }
+  .major-EC { background:rgba(201,168,76,.12); border:1px solid rgba(201,168,76,.35); color:var(--gold); }
+  .major-LT { background:rgba(80,200,120,.1); border:1px solid rgba(80,200,120,.3); color:#50C878; }
+  .team-grid { display:flex; flex-wrap:wrap; gap:18px; }
+  .team-card { background:var(--card-bg); border:1px solid rgba(201,168,76,.2); border-radius:var(--radius); padding:28px 24px; text-align:center; min-width:160px; flex:1; max-width:220px; transition:all var(--transition); }
+  .team-card:hover { transform:translateY(-5px); box-shadow:0 12px 40px rgba(60,30,0,.15); border-color:rgba(201,168,76,.45); }
+  .team-avatar { width:62px; height:62px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; background:linear-gradient(135deg,var(--gold),var(--gold-light)); box-shadow:0 4px 16px rgba(201,168,76,.3); }
+  .team-name { font-size:1rem; font-weight:700; margin-bottom:6px; }
+  .team-major-badge { font-size:.72rem; letter-spacing:.1em; color:var(--muted); }
+  #competition { background:linear-gradient(180deg,#1A1208,#2C1F0E); }
+  .comp-box { max-width:700px; margin:0 auto; text-align:center; background:rgba(201,168,76,.06); border:1px solid rgba(201,168,76,.25); border-radius:28px; padding:56px 44px; }
+  .comp-title { font-size:clamp(1.5rem,4vw,2.4rem); font-weight:800; color:var(--gold); margin-bottom:16px; }
+  .comp-desc { color:rgba(245,236,215,.6); line-height:1.75; font-size:1.05rem; margin-bottom:28px; }
+  .comp-badge { display:inline-block; background:rgba(201,168,76,.12); border:1px solid rgba(201,168,76,.35); color:var(--gold); padding:10px 28px; border-radius:999px; font-size:.9rem; letter-spacing:.1em; font-weight:700; }
+  #vision { background:var(--beige-soft); }
+  .vision-box { max-width:800px; margin:0 auto; text-align:center; padding:64px 44px; background:linear-gradient(135deg,rgba(201,168,76,.07),rgba(201,168,76,.02)); border:1px solid rgba(201,168,76,.2); border-radius:28px; box-shadow:0 8px 48px rgba(60,30,0,.08); }
+  .vision-quote { font-size:clamp(1.2rem,3vw,1.9rem); font-style:italic; color:var(--dark); line-height:1.65; font-weight:400; }
+  .vision-quote span { color:var(--gold); font-weight:700; font-style:normal; }
+  footer { background:#1A1208; padding:56px 24px 32px; text-align:center; }
+  .footer-logo { font-size:2rem; font-weight:800; letter-spacing:.12em; color:var(--gold); margin-bottom:6px; }
+  .footer-tagline { color:rgba(245,236,215,.4); letter-spacing:.15em; font-size:.85rem; margin-bottom:28px; }
+  .footer-socials { display:flex; gap:20px; justify-content:center; margin-bottom:24px; }
+  .social-link { display:flex; align-items:center; gap:8px; color:rgba(245,236,215,.55); text-decoration:none; font-size:.9rem; transition:color var(--transition); }
+  .social-link:hover { color:var(--gold); }
+  .footer-powered { color:rgba(245,236,215,.3); font-size:.82rem; margin-bottom:16px; }
+  .footer-copyright { color:rgba(245,236,215,.2); font-size:.75rem; border-top:1px solid rgba(201,168,76,.1); padding-top:16px; margin-top:16px; }
+  @media(max-width:768px){
+    .nav-links{ display:none; flex-direction:column; position:absolute; top:66px; left:0; right:0; background:rgba(26,18,8,.98); padding:20px 24px; gap:18px; }
+    .nav-links.open{ display:flex; }
+    .nav-toggle{ display:flex; }
+    .sliders-grid{ grid-template-columns:1fr; }
+    .flow{ gap:14px 0; flex-direction:column; align-items:center; }
+    .flow-arrow{ transform:rotate(90deg); padding:0; }
+    .hero-oryx{ display:none; }
+    .demo-box{ padding:32px 20px; }
+    .comp-box{ padding:36px 24px; }
+    .vision-box{ padding:40px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" onclick="navTo('hero')">ORYXTENT</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a onclick="navTo('about')">About</a></li>
+    <li><a onclick="navTo('modes')">Modes</a></li>
+    <li><a onclick="navTo('features')">Features</a></li>
+    <li><a onclick="navTo('demo')">Demo</a></li>
+    <li><a onclick="navTo('games')">Games</a></li>
+    <li><a onclick="navTo('team')">Team</a></li>
+  </ul>
+  <div class="nav-toggle" id="navToggle" onclick="document.getElementById('navLinks').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-oryx">🦌</div>
+  <div class="hero-content">
+    <div class="hero-badge">Smart Desert Innovation</div>
+    <h1 class="hero-title">ORYXTENT</h1>
+    <div class="hero-sub">Smart Desert Living</div>
+    <div class="hero-tagline">Adapt &bull; Protect &bull; Sustain</div>
+    <p class="hero-desc">A solar-powered intelligent shelter designed to monitor, adapt, and respond to the harshest desert environments — keeping you safe, comfortable, and connected.</p>
+    <div class="hero-btns">
+      <a href="#features" class="btn btn-gold">Explore Features</a>
+      <a href="#demo" class="btn btn-outline">Try OryxTent</a>
+      <a href="#team" class="btn btn-outline">Meet the Team</a>
+    </div>
+    <div style="margin-top:60px">
+      <svg class="tent-glow" width="260" height="160" viewBox="0 0 260 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="130" cy="148" rx="100" ry="8" fill="rgba(201,168,76,0.12)"/>
+        <polygon points="130,20 20,148 240,148" fill="rgba(201,168,76,0.08)" stroke="#C9A84C" stroke-width="2"/>
+        <polygon points="130,20 75,148 130,148" fill="rgba(201,168,76,0.06)"/>
+        <polygon points="130,20 185,148 130,148" fill="rgba(201,168,76,0.1)"/>
+        <line x1="130" y1="20" x2="130" y2="148" stroke="rgba(201,168,76,0.3)" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <rect x="108" y="32" width="44" height="26" rx="4" fill="rgba(201,168,76,0.15)" stroke="#C9A84C" stroke-width="1.5"/>
+        <line x1="108" y1="45" x2="152" y2="45" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+        <line x1="130" y1="32" x2="130" y2="58" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+        <path d="M115,148 Q130,118 145,148" fill="rgba(201,168,76,0.12)" stroke="#C9A84C" stroke-width="1.5"/>
+        <circle cx="65" cy="110" r="4" fill="#C9A84C" opacity=".9"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/></circle>
+        <circle cx="195" cy="110" r="4" fill="#C9A84C" opacity=".9"><animate attributeName="opacity" values="1;0.3;1" dur="1.4s" repeatCount="indefinite"/></circle>
+        <line x1="130" y1="2" x2="130" y2="10" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" opacity=".5"><animate attributeName="opacity" values=".2;.9;.2" dur="2s" repeatCount="indefinite"/></line>
+        <line x1="148" y1="7" x2="144" y2="14" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" opacity=".5"><animate attributeName="opacity" values=".5;1;.5" dur="1.8s" repeatCount="indefinite"/></line>
+        <line x1="112" y1="7" x2="116" y2="14" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" opacity=".5"><animate attributeName="opacity" values=".8;.2;.8" dur="2.2s" repeatCount="indefinite"/></line>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">About <span class="gold">OryxTent</span></h2>
+      <p class="section-sub">OryxTent uses sensors, solar energy, and automation to respond to environmental changes.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card reveal"><div class="about-icon">🧠</div><h3>Smart</h3><p>Arduino-powered intelligence continuously reads temperature, humidity, wind, and battery levels — making real-time decisions without human input.</p></div>
+      <div class="about-card reveal"><div class="about-icon">☀️</div><h3>Sustainable</h3><p>Solar panels harvest clean desert energy all day, powering every system while reducing environmental footprint and dependence on external power.</p></div>
+      <div class="about-card reveal"><div class="about-icon">🛡️</div><h3>Safe</h3><p>LED warning alerts, emergency protocols, and smart ventilation work together to protect occupants from extreme or dangerous conditions.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">Smart <span class="gold">Modes</span></h2>
+      <p class="section-sub">Four intelligent operating modes, each designed for a specific environmental challenge.</p>
+    </div>
+    <div class="modes-grid">
+      <div class="mode-card reveal"><div class="mode-icon">🌵</div><div class="mode-badge">HIGH HEAT</div><div class="mode-name">Desert Mode</div><p>Activates smart cooling ventilation automatically when temperature rises above threshold, circulating cool air to maintain a livable environment.</p></div>
+      <div class="mode-card reveal"><div class="mode-icon">🌊</div><div class="mode-badge">HIGH HUMIDITY</div><div class="mode-name">Sea Mode</div><p>Responds to elevated humidity by sealing sensitive electronics, adjusting ventilation, and protecting the solar system from moisture damage.</p></div>
+      <div class="mode-card reveal"><div class="mode-icon">🔋</div><div class="mode-badge">LOW BATTERY</div><div class="mode-name">Energy Saving Mode</div><p>Reduces power consumption across all non-essential systems when battery levels drop, ensuring critical functions remain operational longer.</p></div>
+      <div class="mode-card reveal"><div class="mode-icon">⚠️</div><div class="mode-badge">DANGER</div><div class="mode-name">Emergency Mode</div><p>Triggers LED warning lights and alerts during unsafe conditions such as extreme heat spikes or dangerous wind speeds, prioritizing occupant safety.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">Premium <span class="gold">Features</span></h2>
+      <p class="section-sub">Every component carefully engineered for desert performance.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal"><div class="feat-icon">☀️</div><h4>Solar Energy System</h4><p>High-efficiency solar panels power all systems with clean, sustainable desert sunlight.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">🌡️</div><h4>Temperature Monitoring</h4><p>Real-time sensors with precision accuracy track ambient heat continuously.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">💧</div><h4>Humidity Monitoring</h4><p>Detects moisture levels and adapts ventilation to prevent condensation and equipment damage.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">🌬️</div><h4>Wind Monitoring</h4><p>Anemometer-based wind sensing triggers structural protection at dangerous speeds.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">🔄</div><h4>Smart Ventilation</h4><p>Motorized fan system responds automatically based on temperature and humidity readings.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">💡</div><h4>LED Warning Alerts</h4><p>Color-coded LED indicators signal current mode and emergency conditions at a glance.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">⚡</div><h4>Energy Management</h4><p>Intelligent battery monitoring with automatic load-shedding to extend operational life.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">📊</div><h4>Real-Time Dashboard</h4><p>Live sensor data visualized on an intuitive mobile-style interface concept.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">🏕️</div><h4>Sustainable Shelter</h4><p>Eco-conscious materials and zero-emission energy combine in a shelter built for the future.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">How It <span class="gold">Works</span></h2>
+      <p class="section-sub">A seamless four-stage intelligent cycle running continuously.</p>
+    </div>
+    <div class="flow reveal">
+      <div class="flow-step"><div class="flow-num">1</div><div style="font-size:2rem;margin-bottom:10px">📡</div><p>Sensors collect data on temperature, humidity, wind, and battery</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">2</div><div style="font-size:2rem;margin-bottom:10px">🔌</div><p>Arduino processes all readings and evaluates environmental conditions</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">3</div><div style="font-size:2rem;margin-bottom:10px">🧠</div><p>System selects optimal mode: Desert, Sea, Energy Saving, or Emergency</p></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="flow-num">4</div><div style="font-size:2rem;margin-bottom:10px">⚡</div><p>Fan and LED systems respond instantly to protect and comfort occupants</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">Try <span class="gold">OryxTent</span></h2>
+      <p class="section-sub">Adjust environmental conditions and watch the system respond in real time.</p>
+    </div>
+    <div class="demo-box reveal">
+      <div class="sliders-grid">
+        <div class="slider-group"><label>🌡️ Temperature<span class="slider-val" id="tempVal">28°C</span></label><input type="range" id="tempSlider" min="0" max="60" value="28"></div>
+        <div class="slider-group"><label>💧 Humidity<span class="slider-val" id="humVal">40%</span></label><input type="range" id="humSlider" min="0" max="100" value="40"></div>
+        <div class="slider-group"><label>🔋 Battery Level<span class="slider-val" id="batVal">80%</span></label><input type="range" id="batSlider" min="0" max="100" value="80"></div>
+        <div class="slider-group"><label>🌬️ Wind Level<span class="slider-val" id="windVal">12 km/h</span></label><input type="range" id="windSlider" min="0" max="120" value="12"></div>
+      </div>
+      <div class="demo-result">
+        <div class="result-block">
+          <div class="result-label">Current Mode</div>
+          <div class="result-mode" id="demoMode"><span class="mode-indicator" id="modeIndicator" style="background:var(--gold);color:var(--gold)"></span>Normal Mode</div>
+        </div>
+        <div class="result-block">
+          <div class="result-label">System Action</div>
+          <div class="result-action" id="demoAction">All systems nominal. Monitoring environment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="games">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">OryxTent <span class="gold">Challenge Zone</span></h2>
+      <p class="section-sub">Test your desert survival knowledge with three interactive challenges.</p>
+    </div>
+    <div class="games-grid">
+      <div class="game-card reveal">
+        <div class="game-title">🎯 Mode Match</div>
+        <div class="game-subtitle">Game 1 — Match the Condition</div>
+        <div class="scenario-box" id="g1Scenario">Loading scenario...</div>
+        <div class="mode-options">
+          <button class="mode-opt-btn" onclick="checkMode('Desert Mode')">🌵 Desert</button>
+          <button class="mode-opt-btn" onclick="checkMode('Sea Mode')">🌊 Sea</button>
+          <button class="mode-opt-btn" onclick="checkMode('Energy Saving Mode')">🔋 Energy Saving</button>
+          <button class="mode-opt-btn" onclick="checkMode('Emergency Mode')">⚠️ Emergency</button>
+        </div>
+        <div class="g1-feedback" id="g1Feedback"></div>
+        <button class="mode-opt-btn" style="margin-top:10px;width:100%;text-align:center" onclick="loadScenario()">Next Scenario →</button>
+        <div style="font-size:.8rem;color:rgba(245,236,215,.35);margin-top:10px;text-align:right" id="g1Score">Score: 0 / 0</div>
+      </div>
+      <div class="game-card reveal">
+        <div class="game-title">🏕️ Build Your Tent</div>
+        <div class="game-subtitle">Game 2 — Assemble all components</div>
+        <div class="tent-parts">
+          <button class="part-btn" id="part-solar" onclick="addPart('solar')">☀️ Solar Panel</button>
+          <button class="part-btn" id="part-fan" onclick="addPart('fan')">🔄 Fan</button>
+          <button class="part-btn" id="part-led" onclick="addPart('led')">💡 LED</button>
+          <button class="part-btn" id="part-sensors" onclick="addPart('sensors')">📡 Sensors</button>
+          <button class="part-btn" id="part-battery" onclick="addPart('battery')">🔋 Battery</button>
+        </div>
+        <div class="tent-progress"><div class="tent-progress-bar" id="tentBar" style="width:0%"></div></div>
+        <div class="g2-msg" id="g2Msg">Click parts to add them to your tent!</div>
+        <button class="mode-opt-btn" style="margin-top:14px;width:100%;text-align:center" onclick="resetTent()">Reset</button>
+      </div>
+      <div class="game-card reveal">
+        <div class="game-title">🧠 Desert Survival Quiz</div>
+        <div class="game-subtitle">Game 3 — Test your knowledge</div>
+        <div class="quiz-q" id="quizQ">Loading question...</div>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-meta"><span id="quizProgress">Q 1 / 5</span><span id="quizScore">Score: 0</span></div>
+        <button class="mode-opt-btn" style="margin-top:12px;width:100%;text-align:center;display:none" id="quizNext" onclick="nextQuiz()">Next Question →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dashboard">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:48px">
+      <div class="divider"></div>
+      <h2 class="section-title">Smart <span class="gold">Dashboard</span></h2>
+      <p class="section-sub">A preview of the OryxTent real-time monitoring interface.</p>
+    </div>
+    <div class="phone-wrap reveal">
+      <div class="phone">
+        <div class="phone-header">
+          <div class="phone-app-name">ORYXTENT</div>
+          <div class="phone-time" id="dashTime">--:--</div>
+        </div>
+        <div class="phone-metrics">
+          <div class="metric"><div class="metric-icon">🌡️</div><div class="metric-val" id="dashTemp">32°C</div><div class="metric-lbl">Temperature</div></div>
+          <div class="metric"><div class="metric-icon">💧</div><div class="metric-val" id="dashHum">58%</div><div class="metric-lbl">Humidity</div></div>
+          <div class="metric"><div class="metric-icon">🔋</div><div class="metric-val" id="dashBat">76%</div><div class="metric-lbl">Battery</div></div>
+          <div class="metric"><div class="metric-icon">🌬️</div><div class="metric-val" id="dashWind">18 km/h</div><div class="metric-lbl">Wind</div></div>
+        </div>
+        <div class="phone-mode-box">
+          <div class="phone-mode-lbl">Active Mode</div>
+          <div class="phone-mode-val" id="dashMode">🌵 Desert Mode</div>
+        </div>
+        <div class="phone-status"><span class="status-dot"></span> All Systems Operational</div>
+        <div class="phone-note">Future: Bluetooth / WiFi real-time connection</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prototype">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">From <span class="gold">Vision</span> to Reality</h2>
+      <p class="section-sub">Building OryxTent step by step — from concept to working prototype.</p>
+    </div>
+    <div class="proto-grid">
+      <div class="proto-card reveal"><div class="proto-img">👩‍💻</div><div class="proto-label">Team Working — Collaboration & Design</div></div>
+      <div class="proto-card reveal"><div class="proto-img">🔌</div><div class="proto-label">Wiring — Arduino & Sensor Integration</div></div>
+      <div class="proto-card reveal"><div class="proto-img">⛺</div><div class="proto-label">Tent Prototype — Physical Assembly</div></div>
+      <div class="proto-card reveal"><div class="proto-img">🏆</div><div class="proto-label">Booth Setup — SkillTech Competition</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="container">
+    <div class="reveal">
+      <div class="divider"></div>
+      <h2 class="section-title">Meet the <span class="gold">Team</span></h2>
+      <p class="section-sub">A multidisciplinary group uniting IT, Engineering, and Language talent.</p>
+    </div>
+    <div class="major-section reveal">
+      <span class="major-label major-IT">💻 IT</span>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-avatar">👩‍💻</div><div class="team-name">Almayasa Alkaabi</div><div class="team-major-badge">IT Major</div></div>
+        <div class="team-card"><div class="team-avatar">👩‍💻</div><div class="team-name">Shaikha Aldosari</div><div class="team-major-badge">IT Major</div></div>
+        <div class="team-card"><div class="team-avatar">👩‍💻</div><div class="team-name">Hayat Alnobi</div><div class="team-major-badge">IT Major</div></div>
+      </div>
+    </div>
+    <div class="major-section reveal">
+      <span class="major-label major-EC">⚡ EC</span>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-avatar">⚡</div><div class="team-name">Afraa Aldosari</div><div class="team-major-badge">EC Major</div></div>
+        <div class="team-card"><div class="team-avatar">⚡</div><div class="team-name">Hiba Mohammed</div><div class="team-major-badge">EC Major</div></div>
+      </div>
+    </div>
+    <div class="major-section reveal">
+      <span class="major-label major-LT">📚 LT</span>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-avatar">📚</div><div class="team-name">Anjoud Alsulaiti</div><div class="team-major-badge">LT Major</div></div>
+        <div class="team-card"><div class="team-avatar">📚</div><div class="team-name">Hissa Alkuwari</div><div class="team-major-badge">LT Major</div></div>
+        <div class="team-card"><div class="team-avatar">📚</div><div class="team-name">Rahma Ali</div><div class="team-major-badge">LT Major</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="competition" style="padding:80px 0;background:linear-gradient(180deg,#1A1208,#2C1F0E)">
+  <div class="container">
+    <div class="comp-box reveal">
+      <div style="font-size:3rem;margin-bottom:20px">🏆</div>
+      <div class="comp-title">SkillTech Competition</div>
+      <p class="comp-desc">Built by students from different majors — combining creativity, engineering precision, and teamwork into a single award-worthy innovation that redefines desert living.</p>
+      <div class="comp-badge">Powered by @qits_girls</div>
+    </div>
+  </div>
+</section>
+
+<section id="vision">
+  <div class="container">
+    <div class="vision-box reveal">
+      <div style="font-size:2.5rem;margin-bottom:22px">🔭</div>
+      <div class="divider"></div>
+      <h2 class="section-title" style="margin-top:20px">Our <span class="gold">Vision</span></h2>
+      <p class="vision-quote">"To <span>redefine desert living</span> through <span>intelligent design</span> and <span>sustainable innovation</span> — building shelters that think, adapt, and protect the humans within them."</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">ORYXTENT</div>
+  <div class="footer-tagline">Adapt &bull; Protect &bull; Sustain</div>
+  <div class="footer-socials">
+    <a href="https://instagram.com/oryxtent" class="social-link" target="_blank">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      @oryxtent
+    </a>
+    <a href="https://tiktok.com/@oryxtent" class="social-link" target="_blank">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V9.21a8.16 8.16 0 004.77 1.52V7.27a4.85 4.85 0 01-1-.58z"/></svg>
+      @oryxtent
+    </a>
+  </div>
+  <div class="footer-powered">Powered by @qits_girls</div>
+  <div class="footer-copyright">© 2026 OryxTent. All rights reserved. SkillTech Competition Entry.</div>
+</footer>
+
+<script>
+function navTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY - 66;
+  window.scrollTo({ top, behavior: 'instant' });
+  document.getElementById('navLinks').classList.remove('open');
+}
+
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), (i % 4) * 80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+const tempSlider = document.getElementById('tempSlider');
+const humSlider  = document.getElementById('humSlider');
+const batSlider  = document.getElementById('batSlider');
+const windSlider = document.getElementById('windSlider');
+
+function updateDemo() {
+  const t = +tempSlider.value, h = +humSlider.value, b = +batSlider.value, w = +windSlider.value;
+  document.getElementById('tempVal').textContent = t + '°C';
+  document.getElementById('humVal').textContent  = h + '%';
+  document.getElementById('batVal').textContent  = b + '%';
+  document.getElementById('windVal').textContent = w + ' km/h';
+  let mode = 'Normal Mode', action = 'All systems nominal. Monitoring environment.', color = '#C9A84C';
+  if (t >= 45 || w >= 80) { mode = '⚠️ Emergency Mode'; action = 'LED warning lights activated! Seek shelter immediately.'; color = '#EF4444'; }
+  else if (b <= 20) { mode = '🔋 Energy Saving Mode'; action = 'Non-essential systems shutting down. Conserving power.'; color = '#FBBF24'; }
+  else if (h >= 70) { mode = '🌊 Sea Mode'; action = 'Humidity shields active. Ventilation adjusted for moisture.'; color = '#38BDF8'; }
+  else if (t >= 38) { mode = '🌵 Desert Mode'; action = 'Cooling fan engaged. Circulating cooler air into shelter.'; color = '#FB923C'; }
+  document.getElementById('demoMode').innerHTML = '<span class="mode-indicator" style="background:'+color+';color:'+color+'"></span>'+mode;
+  document.getElementById('demoAction').textContent = action;
+  document.getElementById('dashTemp').textContent = t + '°C';
+  document.getElementById('dashHum').textContent  = h + '%';
+  document.getElementById('dashBat').textContent  = b + '%';
+  document.getElementById('dashWind').textContent = w + ' km/h';
+  document.getElementById('dashMode').textContent = mode;
+}
+[tempSlider, humSlider, batSlider, windSlider].forEach(s => s.addEventListener('input', updateDemo));
+updateDemo();
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('dashTime').textContent = now.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+}
+setInterval(updateClock, 1000); updateClock();
+
+const scenarios = [
+  { text: '🌡️ Temperature: 47°C — blazing desert heat', answer: 'Desert Mode' },
+  { text: '💧 Humidity: 85% — thick coastal moisture', answer: 'Sea Mode' },
+  { text: '🔋 Battery drops to 15% — power running low', answer: 'Energy Saving Mode' },
+  { text: '⚡ Temperature: 52°C + wind gusts 90 km/h', answer: 'Emergency Mode' },
+  { text: '🌊 Humidity: 92% — heavy sea air detected', answer: 'Sea Mode' },
+  { text: '🌵 Temperature: 41°C — hot afternoon sun', answer: 'Desert Mode' },
+  { text: '🔋 Battery at 12% — critically low energy', answer: 'Energy Saving Mode' },
+  { text: '🌪️ Wind speed: 95 km/h — dangerous conditions', answer: 'Emergency Mode' },
+];
+let g1Current = 0, g1Score = 0, g1Total = 0;
+
+function loadScenario() {
+  g1Current = Math.floor(Math.random() * scenarios.length);
+  document.getElementById('g1Scenario').textContent = scenarios[g1Current].text;
+  document.getElementById('g1Feedback').textContent = '';
+  document.querySelectorAll('.mode-opt-btn').forEach(b => { b.classList.remove('correct','wrong'); b.disabled = false; });
+}
+
+function checkMode(mode) {
+  g1Total++;
+  const correct = scenarios[g1Current].answer;
+  document.querySelectorAll('.mode-opt-btn').forEach(b => b.disabled = true);
+  const allBtns = document.querySelectorAll('.mode-opt-btn');
+  allBtns.forEach(b => { if (b.textContent.trim().includes(mode.split(' ')[0]) || b.getAttribute('onclick') === "checkMode('"+mode+"')") { b.classList.add(mode===correct?'correct':'wrong'); } if (mode!==correct && (b.getAttribute('onclick')||'').includes(correct)) b.classList.add('correct'); });
+  if (mode === correct) { g1Score++; document.getElementById('g1Feedback').innerHTML = '<span style="color:#4ade80">✓ Correct! Well done.</span>'; }
+  else { document.getElementById('g1Feedback').innerHTML = '<span style="color:#f87171">✗ Answer was: '+correct+'</span>'; }
+  document.getElementById('g1Score').textContent = 'Score: '+g1Score+' / '+g1Total;
+}
+loadScenario();
+
+const parts = ['solar','fan','led','sensors','battery'];
+let addedParts = new Set();
+
+function addPart(id) {
+  if (addedParts.has(id)) return;
+  addedParts.add(id);
+  document.getElementById('part-'+id).classList.add('added');
+  const pct = (addedParts.size / parts.length) * 100;
+  document.getElementById('tentBar').style.width = pct + '%';
+  if (addedParts.size === parts.length) document.getElementById('g2Msg').innerHTML = '🎉 <span style="color:var(--gold)">Your smart tent is ready!</span> All systems connected.';
+  else document.getElementById('g2Msg').textContent = addedParts.size+'/'+parts.length+' components added...';
+}
+
+function resetTent() {
+  addedParts.clear();
+  parts.forEach(id => document.getElementById('part-'+id).classList.remove('added'));
+  document.getElementById('tentBar').style.width = '0%';
+  document.getElementById('g2Msg').textContent = 'Click parts to add them to your tent!';
+}
+
+const questions = [
+  { q: 'What activates Desert Mode?', opts: ['Low humidity','High temperature','Low battery','High wind'], a: 1 },
+  { q: 'What is the primary energy source for OryxTent?', opts: ['Wind turbine','Diesel generator','Solar panels','Battery alone'], a: 2 },
+  { q: 'Which component processes sensor data?', opts: ['Raspberry Pi','Arduino','Smart meter','LED controller'], a: 1 },
+  { q: 'Sea Mode activates primarily due to:', opts: ['High temperature','Low battery','High humidity','Dangerous wind'], a: 2 },
+  { q: 'In Emergency Mode, which system is triggered?', opts: ['Extra fans','LED warning lights','Solar charger boost','Humidity shield'], a: 1 },
+];
+let qIdx = 0, qScore = 0;
+
+function renderQuiz() {
+  const q = questions[qIdx];
+  document.getElementById('quizQ').textContent = q.q;
+  document.getElementById('quizProgress').textContent = 'Q '+(qIdx+1)+' / '+questions.length;
+  document.getElementById('quizScore').textContent = 'Score: '+qScore;
+  document.getElementById('quizNext').style.display = 'none';
+  const container = document.getElementById('quizOpts');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      container.querySelectorAll('.quiz-opt').forEach(b => b.style.pointerEvents = 'none');
+      if (i === q.a) { btn.classList.add('correct'); qScore++; }
+      else { btn.classList.add('wrong'); container.querySelectorAll('.quiz-opt')[q.a].classList.add('correct'); }
+      document.getElementById('quizScore').textContent = 'Score: '+qScore;
+      if (qIdx < questions.length-1) document.getElementById('quizNext').style.display = 'block';
+      else setTimeout(()=>{ document.getElementById('quizQ').textContent = 'Quiz complete! You scored '+qScore+'/'+questions.length+'. '+(qScore===5?'🏆 Perfect!':qScore>=3?'👏 Great job!':'Keep learning!'); }, 600);
+    };
+    container.appendChild(btn);
+  });
+}
+
+function nextQuiz() {
+  qIdx++;
+  if (qIdx < questions.length) renderQuiz();
+}
+renderQuiz();
+</script>
+</body>
+</html>
